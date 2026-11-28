@@ -1910,6 +1910,13 @@ class PreshardedModelLoader(DefaultModelLoader):
             shard_config["flashinfer_cutedsl_swap_ab"] = use_cutedsl_moe_swap_ab(
                 target_device or torch.device(current_platform.device_type)
             )
+        from sglang.srt.configs.inkling2 import INKLING2_ARCHS
+
+        architectures = model_config.hf_config.architectures or ()
+        if any(arch in INKLING2_ARCHS for arch in architectures):
+            # Presharded files store raw qkvr rows;
+            # equal shapes do not distinguish legacy qkvr from source-grouped kvqr.
+            shard_config["inkling2_qkvr_layout"] = "kvqr"
         return shard_config
 
     @staticmethod
